@@ -1,9 +1,9 @@
 # Project Sentinel – Project State
 
-**Last Updated:** 2026-12-29
-**Current Version:** v0.1 (Phase 1 completed)
-**Active Focus:** Phase 2 – Network Infrastructure (WireGuard & nftables)
-**Repository Visibility Note:** Never commit private IP addresses, credentials, WireGuard keys, SSH keys, or raw sensitive logs.
+* **Last Updated:** 2026-12-29
+* **Current Version:** v0.2a (Phase 1 & Phase 2a completed)
+* **Active Focus:** Phase 2b – WireGuard VPN & Network Segmentation
+* **Repository Visibility Note:** Never commit private IP addresses, credentials, WireGuard keys, SSH keys, or raw sensitive logs.
 
 ---
 
@@ -11,7 +11,7 @@
 
 | Node | Hardware | OS / Runtime | Role |
 | :--- | :--- | :--- | :--- |
-| **Sentinel Edge Node** (`sentinel-edge`) | Fujitsu FUTRO S940n (4 GB RAM) | Debian (headless, no GUI) | 24/7 network monitoring, firewalling, VPN, IDS, event processing, SQLite storage, alerting |
+| **Sentinel Edge Node (`sentinel-edge`)** | Fujitsu FUTRO S940n (4 GB RAM) | Debian (headless, no GUI) | 24/7 network monitoring, firewalling, VPN, IDS, event processing, SQLite storage, alerting |
 | **Sentinel AI Node** | MSI GF63 Laptop | Local LLM inference (Ollama, starting with Qwen3 4B) | On-demand AI analysis, incident reporting, threat assessment (does not replace deterministic rules) |
 
 **Target Data Pipeline:**
@@ -30,13 +30,13 @@
 - [x] Install Debian headless (no GUI) and set hostname `sentinel-edge`
 - [x] Initialize English technical documentation (`Sentinel, Documentation.docx`)
 
-### Phase 2 – Network Infrastructure (`v0.2`) — NEXT
-- [ ] Configure `nftables` baseline firewall (default-drop policy, safe SSH access, logging)
-- [ ] Verify firewall behavior and lockout protection
+### Phase 2 – Network Infrastructure (`v0.2`) — IN PROGRESS
+- [x] Configure `nftables` baseline firewall (`default-drop` policy, safe SSH access restricted to `<MSI_IP>` on `eno1`, rate-limited drop logging at `5/minute`)
+- [x] Verify firewall behavior and lockout protection (positive test from MSI GF63, negative SSH/ICMP tests from MacBook; see `phase-02a-nftables-baseline.md`)
 - [ ] Install and configure WireGuard for secure remote access
 - [ ] Define network segmentation concept (management, monitoring, lab/OT)
 - [ ] Analyze baseline network traffic and routing rules
-- [ ] Document architecture decisions and sanitized configs
+- [x] Document Phase 2a architecture decisions and sanitized configs
 
 ### Phase 3 – Intrusion Detection (`v0.3`)
 - [ ] Install and configure Suricata IDS on `sentinel-edge`
@@ -86,12 +86,18 @@
 ---
 
 ## 3. Next Immediate Action
-- **Start Phase 2a:** Design the initial `nftables` baseline ruleset for `sentinel-edge` (SSH-safe deployment strategy, loopback/established rules, default drop).
+- Start **Phase 2b**: Install and configure **WireGuard VPN** on `sentinel-edge` for encrypted remote management and update `nftables` rules accordingly.
+
+---
 
 ## 4. Key Architecture Decisions Log
-- *2026-12:* Separated always-on edge node (Debian headless, low power) from on-demand AI node to avoid overloading 4 GB RAM edge hardware.
-- *2026-12:* AI layer strictly augments deterministic rule-based detection; security-critical decisions remain rule-based first.
-- *2026-12:* All technical documentation and code comments are written in English to prepare for a public GitHub portfolio.
+- **2026-12:** Separated always-on edge node (Debian headless, low power) from on-demand AI node to avoid overloading 4 GB RAM edge hardware.
+- **2026-12:** AI layer strictly augments deterministic rule-based detection; security-critical decisions remain rule-based first.
+- **2026-12:** All technical documentation and code comments are written in English to prepare for a public GitHub portfolio.
+- **2026-12:** Implemented `nftables` with `policy drop` on `input`/`forward` and rate-limited logging (`5/minute`) to prevent log flooding on the edge node while keeping dropped traffic visible.
+
+---
 
 ## 5. Open Questions / Blockers
-- Confirm exact network interface names (`ip a`) and intended management access path before finalizing `nftables` rules.
+- Confirm exact network segmentation / VLAN layout for future OT/ICS lab integration.
+- Decide whether to silently drop noisy LAN broadcast/multicast traffic (e.g., mDNS/SSDP) before the `nftables` log rule in Phase 3/4.
