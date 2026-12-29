@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Security & local configs
+*.key
+*.pem
+*.conf
+!*.conf.example
+*.log
+*.json
+*.db
+*.sqlite3
+.env
