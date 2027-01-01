@@ -1,7 +1,7 @@
 # Project Sentinel – Project State
 
 * **Last Updated:** 2026-12-29
-* **Current Version:** v0.2a (Phase 1 & Phase 2a completed)
+* **Current Version:** v0.2b (Phase 1 & Phase 2a completed)
 * **Active Focus:** Phase 2b – WireGuard VPN & Network Segmentation
 * **Repository Visibility Note:** Never commit private IP addresses, credentials, WireGuard keys, SSH keys, or raw sensitive logs.
 
@@ -33,7 +33,7 @@
 ### Phase 2 – Network Infrastructure (`v0.2`) — IN PROGRESS
 - [x] Configure `nftables` baseline firewall (`default-drop` policy, safe SSH access restricted to `<MSI_IP>` on `eno1`, rate-limited drop logging at `5/minute`)
 - [x] Verify firewall behavior and lockout protection (positive test from MSI GF63, negative SSH/ICMP tests from MacBook; see `phase-02a-nftables-baseline.md`)
-- [ ] Install and configure WireGuard for secure remote access
+- [x] Install and configure WireGuard for secure remote access
 - [ ] Define network segmentation concept (management, monitoring, lab/OT)
 - [ ] Analyze baseline network traffic and routing rules
 - [x] Document Phase 2a architecture decisions and sanitized configs
